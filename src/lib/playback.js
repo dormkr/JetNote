@@ -1,5 +1,6 @@
 import * as Tone from "tone";
-import { midiToToneNote, noteValueToBeats } from "./music";
+import { midiToToneNote } from "./music";
+import { planPlaybackEvents } from "./playbackPlan";
 
 let synth = null;
 
@@ -10,7 +11,11 @@ function getSynth() {
   return synth;
 }
 
-/** Plays the captured sequence. Notes without an assigned rhythm are skipped. */
+/**
+ * Plays the captured sequence. Rests are silent but still occupy time;
+ * notes without an assigned rhythm are skipped.
+ * @returns {Promise<number>} duration of the sequence in seconds.
+ */
 export async function playScore(notes, bpm) {
   await Tone.start();
   Tone.getTransport().stop();
@@ -18,16 +23,15 @@ export async function playScore(notes, bpm) {
   Tone.getTransport().bpm.value = bpm;
   const s = getSynth();
 
+  const { events, totalBeats } = planPlaybackEvents(notes);
   const secPerBeat = 60 / bpm;
-  let cursor = 0;
-  for (const n of notes) {
-    if (n.value === null) continue;
-    const beats = noteValueToBeats(n.value);
-    const dur = beats * secPerBeat;
-    s.triggerAttackRelease(midiToToneNote(n.midi), dur, `+${cursor}`);
-    cursor += dur;
+
+  for (const ev of events) {
+    const dur = ev.durBeats * secPerBeat;
+    s.triggerAttackRelease(midiToToneNote(ev.midi), dur, `+${ev.startBeats * secPerBeat}`);
   }
-  return cursor;
+
+  return totalBeats * secPerBeat;
 }
 
 export function stopPlayback() {

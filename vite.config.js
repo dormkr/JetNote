@@ -12,6 +12,9 @@ export default defineConfig({
   css: {
     transformer: "lightningcss",
   },
+  worker: {
+    format: "es",
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

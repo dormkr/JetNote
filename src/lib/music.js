@@ -92,12 +92,9 @@ export function timeSigParts(ts) {
  * Returns null if any note has no rhythm assigned yet.
  *
  * Notes that don't fit into the remaining bar are pushed whole into the next
- * bar (no automatic ties yet — keeps the renderer simple).
+ * bar (no automatic ties yet to keep the renderer simple).
  */
-export function groupIntoMeasures(
-  captured,
-  timeSig
-) {
+export function groupIntoMeasures(captured, timeSig) {
   if (captured.some((n) => n.value === null)) return null;
   const cap = beatsPerMeasure(timeSig);
   const measures = [];
@@ -124,10 +121,7 @@ export function groupIntoMeasures(
  * returned as `open`. Notes with unassigned rhythm are treated as 0 beats
  * and land in `open`.
  */
-export function splitCompletedAndOpen(
-  captured,
-  timeSig
-) {
+export function splitCompletedAndOpen(captured, timeSig) {
   const cap = beatsPerMeasure(timeSig);
   const completed = [];
   let current = [];
